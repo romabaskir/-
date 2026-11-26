@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RM — Дизайн-студия | UI/UX, Брендинг, Веб-дизайн</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Подключение шрифта Inter и Unbounded для выразительной типографики -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Unbounded:wght@500;700;800&display=swap" rel="stylesheet">
+  
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Unbounded', 'sans-serif'],
+          },
+          colors: {
+            dark: '#0A0A0B',
+            surface: '#131316',
+            surfaceHover: '#1B1B20',
+            accent: '#D4FF33', // Кислотно-лаймовый акцент дизайн-студии
+            accentHover: '#C2F01A',
+            muted: '#8E8E98'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Плавные кастомные эффекты и скроллбар */
+    body {
+      background-color: #0A0A0B;
+      color: #F4F4F6;
+      overflow-x: hidden;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0A0A0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272E;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #D4FF33;
+    }
+
+    /* Тонкая фоновая сетка */
+    .bg-grid {
+      background-size: 48px 48px;
+      background-image: 
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    }
+
+    /* Анимация появления элементов при скролле */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Эффект свечения карточки */
+    .designer-card:hover {
+      box-shadow: 0 20px 50px -15px rgba(212, 255, 51, 0.12);
+    }
+  </style>
+</head>
+<body class="bg-dark text-white antialiased selection:bg-accent selection:text-dark">
+
+  <!-- Уведомление (Toast) при копировании никнейма -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 flex items-center gap-3 bg-surface border border-white/15 text-white px-5 py-3.5 rounded-2xl shadow-2xl transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <span class="w-2.5 h-2.5 rounded-full bg-accent animate-pulse"></span>
+    <span id="toast-text" class="text-sm font-medium">Тег скопирован в буфер обмена</span>
+  </div>
+
+  <!-- Навигация (Header) -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-dark/80 backdrop-blur-xl border-b border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Минималистичный логотип RM -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-accent text-dark font-display font-extrabold text-lg flex items-center justify-center tracking-tighter transition-transform duration-300 group-hover:scale-105">
+          RM
+        </div>
+        <span class="font-display font-bold text-xl tracking-tight text-white">RM<span class="text-accent">.</span>STUDIO</span>
+      </a>
+
+      <!-- Меню для десктопа -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-muted">
+        <a href="#about" class="hover:text-white transition-colors">О дуэте</a>
+        <a href="#team" class="hover:text-white transition-colors">Дизайнеры</a>
+        <a href="#services" class="hover:text-white transition-colors">Услуги</a>
+        <a href="#cases" class="hover:text-white transition-colors">Проекты</a>
+      </nav>
+
+      <!-- Кнопка быстрого перехода к контактам -->
+      <div class="flex items-center gap-3">
+        <a href="#contacts" class="px-5 py-2.5 rounded-xl bg-white/5 hover:bg-accent hover:text-dark border border-white/10 hover:border-accent text-sm font-semibold transition-all duration-300">
+          Связаться
+        </a>
+        <!-- Бургер для мобильных -->
+        <button id="mobile-menu-btn" aria-label="Открыть меню" class="md:hidden p-2.5 rounded-xl bg-surface border border-white/10 text-white hover:border-accent transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Мобильное меню -->
+    <div id="mobile-menu" class="hidden md:hidden bg-surface border-b border-white/10 px-4 pt-3 pb-6 space-y-3">
+      <a href="#about" class="block py-2 text-base font-medium text-muted hover:text-white">О дуэте</a>
+      <a href="#team" class="block py-2 text-base font-medium text-muted hover:text-white">Дизайнеры</a>
+      <a href="#services" class="block py-2 text-base font-medium text-muted hover:text-white">Услуги</a>
+      <a href="#cases" class="block py-2 text-base font-medium text-muted hover:text-white">Проекты</a>
+      <a href="#contacts" class="block py-2 text-base font-semibold text-accent">Написать в Telegram</a>
+    </div>
+  </header>
+
+  <!-- Первый экран (Hero Section) -->
+  <section class="relative pt-32 pb-20 md:pt-44 md:pb-32 bg-grid overflow-hidden">
+    <!-- Декоративное свечение на фоне -->
+    <div class="absolute top-20 left-1/2 -translate-x-1/2 w-[520px] h-[520px] bg-accent/10 rounded-full blur-[140px] pointer-events-none"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <!-- Бейдж камерного формата -->
+      <div class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface border border-white/10 text-xs sm:text-sm text-muted mb-8 reveal active">
+        <span class="w-2 h-2 rounded-full bg-accent"></span>
+        <span>Независимая дизайн-студия • 2 дизайнера в команде</span>
+      </div>
+
+      <!-- Крупный логотип-монограмма и главный заголовок -->
+      <div class="grid lg:grid-cols-12 gap-10 items-end">
+        <div class="lg:col-span-8 reveal active">
+          <div class="font-display font-extrabold text-6xl sm:text-8xl md:text-9xl tracking-tighter leading-none text-white mb-6 select-none">
+            RM<span class="text-accent">.</span>
+          </div>
+          <h1 class="font-display font-bold text-2xl sm:text-4xl md:text-5xl leading-tight text-white">
+            Два дизайнера. <br class="hidden sm:inline" />
+            <span class="text-muted">Один фокус на результат.</span>
+          </h1>
+        </div>
+
+        <div class="lg:col-span-4 space-y-6 reveal active">
+          <p class="text-base sm:text-lg text-muted leading-relaxed">
+            Создаём выразительные сайты, продуманные интерфейсы и смелую айдентику. Вы общаетесь напрямую с авторами проекта — без менеджеров, глухих телефонов и лишней бюрократии.
+          </p>
+          <div class="flex flex-wrap gap-3">
+            <a href="#team" class="px-6 py-3.5 rounded-2xl bg-accent hover:bg-accentHover text-dark font-semibold text-sm sm:text-base transition-all duration-300 inline-flex items-center gap-2">
+              <span>Написать дизайнерам</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+              </svg>
+            </a>
+            <a href="#cases" class="px-6 py-3.5 rounded-2xl bg-surface hover:bg-surfaceHover border border-white/10 text-white font-medium text-sm sm:text-base transition-all duration-300">
+              Смотреть работы
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Преимущества камерного дуэта -->
+      <div id="about" class="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mt-20 pt-12 border-t border-white/10 reveal">
+        <div class="p-6 rounded-3xl bg-surface/70 border border-white/5">
+          <div class="text-accent font-display font-bold text-xl mb-2">01 / Прямой диалог</div>
+          <p class="text-sm sm:text-base text-muted">Никаких аккаунт-менеджеров. Все идеи, правки и смыслы вы обсуждаете лично с дизайнерами в Telegram.</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-surface/70 border border-white/5">
+          <div class="text-accent font-display font-bold text-xl mb-2">02 / Синергия навыков</div>
+          <p class="text-sm sm:text-base text-muted">Один отвечает за архитектуру UX и продуктовые интерфейсы, второй — за визуальную систему, графику и брендинг.</p>
+        </div>
+        <div class="p-6 rounded-3xl bg-surface/70 border border-white/5">
+          <div class="text-accent font-display font-bold text-xl mb-2">03 / Скорость и качество</div>
+          <p class="text-sm sm:text-base text-muted">Берём не более двух проектов одновременно, чтобы погружаться в задачу на 100% и сдавать работу точно в срок.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок «Команда / Два дизайнера» -->
+  <section id="team" class="py-20 md:py-28 bg-surface/40 border-y border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-6 reveal">
+        <div>
+          <span class="text-accent text-xs font-semibold uppercase tracking-widest">Команда RM</span>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Кто делает дизайн</h2>
+        </div>
+        <p class="text-muted max-w-md text-sm sm:text-base">
+          Выберите любого из нас или напишите обоим — мы быстро оценим задачу и предложим решение в Telegram.
+        </p>
+      </div>
+
+      <!-- Карточки двух дизайнеров -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+        
+        <!-- Карточка Дизайнера 1: @wwzz2103 -->
+        <div class="designer-card group relative p-7 sm:p-10 rounded-3xl bg-surface border border-white/10 hover:border-accent/50 transition-all duration-300 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-8">
+              <!-- Геометрический SVG-аватар -->
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-dark border border-white/10 flex items-center justify-center relative overflow-hidden">
+                <svg class="w-10 h-10 text-accent" viewBox="0 0 40 40" fill="none">
+                  <rect x="4" y="4" width="14" height="14" rx="4" fill="currentColor"/>
+                  <circle cx="29" cy="11" r="7" stroke="white" stroke-width="2.5"/>
+                  <path d="M4 29C4 25.134 7.13401 22 11 22H29C32.866 22 36 25.134 36 29C36 32.866 32.866 36 29 36H11C7.13401 36 4 32.866 4 29Z" stroke="currentColor" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-accent">
+                Сооснователь RM • 01
+              </span>
+            </div>
+
+            <div class="mb-2 flex items-center gap-3">
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">@wwzz2103</h3>
+            </div>
+            <p class="text-sm font-medium text-accent mb-4">UI/UX, веб-дизайн и дизайн-системы</p>
+            <p class="text-muted text-sm sm:text-base leading-relaxed mb-8">
+              Проектирую логику пользовательских сценариев, собираю адаптивные лендинги, сложные веб-сервисы и масштабируемые UI-киты в Figma. Делаю интерфейсы понятными с первого клика.
+            </p>
+          </div>
+
+          <!-- Кнопки действия для @wwzz2103 -->
+          <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+            <a href="https://t.me/wwzz2103" target="_blank" rel="noopener noreferrer"
+               class="flex-1 px-5 py-3.5 rounded-2xl bg-accent hover:bg-accentHover text-dark font-semibold text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+              <!-- Иконка Telegram -->
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+              <span>Написать @wwzz2103</span>
+            </a>
+
+            <button type="button" onclick="copyTag('@wwzz2103')"
+                    class="px-5 py-3.5 rounded-2xl bg-dark hover:bg-white/10 border border-white/10 text-white font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer">
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span>Скопировать ник</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Карточка Дизайнера 2: @Rbbrrll -->
+        <div class="designer-card group relative p-7 sm:p-10 rounded-3xl bg-surface border border-white/10 hover:border-accent/50 transition-all duration-300 flex flex-col justify-between reveal">
+          <div>
+            <div class="flex items-start justify-between gap-4 mb-8">
+              <!-- Геометрический SVG-аватар -->
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-dark border border-white/10 flex items-center justify-center relative overflow-hidden">
+                <svg class="w-10 h-10 text-accent" viewBox="0 0 40 40" fill="none">
+                  <polygon points="20,4 36,34 4,34" stroke="currentColor" stroke-width="2.5" fill="none"/>
+                  <circle cx="20" cy="24" r="5" fill="white"/>
+                </svg>
+              </div>
+              <span class="px-3.5 py-1.5 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-accent">
+                Сооснователь RM • 02
+              </span>
+            </div>
+
+            <div class="mb-2 flex items-center gap-3">
+              <h3 class="font-display font-bold text-2xl sm:text-3xl text-white">@Rbbrrll</h3>
+            </div>
+            <p class="text-sm font-medium text-accent mb-4">Брендинг, айдентика и графический дизайн</p>
+            <p class="text-muted text-sm sm:text-base leading-relaxed mb-8">
+              Создаю запоминающиеся визуальные образы брендов: от логотипа и типографики до оформления соцсетей, мерча, упаковки и презентаций. Формирую характер, который выделяет на рынке.
+            </p>
+          </div>
+
+          <!-- Кнопки действия для @Rbbrrll -->
+          <div class="pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3">
+            <a href="https://t.me/Rbbrrll" target="_blank" rel="noopener noreferrer"
+               class="flex-1 px-5 py-3.5 rounded-2xl bg-accent hover:bg-accentHover text-dark font-semibold text-sm flex items-center justify-center gap-2.5 transition-all duration-200">
+              <!-- Иконка Telegram -->
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+                <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+              </svg>
+              <span>Написать @Rbbrrll</span>
+            </a>
+
+            <button type="button" onclick="copyTag('@Rbbrrll')"
+                    class="px-5 py-3.5 rounded-2xl bg-dark hover:bg-white/10 border border-white/10 text-white font-medium text-sm flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer">
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+              </svg>
+              <span>Скопировать ник</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Раздел «Услуги / Направления дизайна» -->
+  <section id="services" class="py-20 md:py-28">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="mb-14 reveal">
+        <span class="text-accent text-xs font-semibold uppercase tracking-widest">Компетенции</span>
+        <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Что мы создаём</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Услуга 1 -->
+        <div class="p-8 rounded-3xl bg-surface border border-white/5 hover:border-white/20 transition-all duration-300 reveal">
+          <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">UI/UX и Веб-сайты</h3>
+          <p class="text-muted text-sm leading-relaxed mb-6">
+            Лендинги, многостраничные сайты, интернет-магазины и интерфейсы веб-приложений с фокусом на конверсию и удобство на любом экране.
+          </p>
+          <ul class="space-y-2 text-xs text-white/70">
+            <li>• Прототипирование и аналитика</li>
+            <li>• Адаптив для десктопа и мобильных</li>
+            <li>• Передача в разработку или сборка</li>
+          </ul>
+        </div>
+
+        <!-- Услуга 2 -->
+        <div class="p-8 rounded-3xl bg-surface border border-white/5 hover:border-white/20 transition-all duration-300 reveal">
+          <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Айдентика и Брендинг</h3>
+          <p class="text-muted text-sm leading-relaxed mb-6">
+            Разработка визуальной ДНК бренда с нуля или аккуратный ребрендинг: логотип, цветовая система, фирменная графика и гайдлайн.
+          </p>
+          <ul class="space-y-2 text-xs text-white/70">
+            <li>• Логотип и система знаков</li>
+            <li>• Типографика и палитра</li>
+            <li>• Носители, соцсети и презентации</li>
+          </ul>
+        </div>
+
+        <!-- Услуга 3 -->
+        <div class="p-8 rounded-3xl bg-surface border border-white/5 hover:border-white/20 transition-all duration-300 reveal">
+          <div class="w-12 h-12 rounded-2xl bg-accent/10 text-accent flex items-center justify-center mb-6">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-white mb-3">Дизайн-системы и Упаковка</h3>
+          <p class="text-muted text-sm leading-relaxed mb-6">
+            Библиотеки компонентов для команд разработки, оформление цифровых продуктов, карточки маркетплейсов и визуальные концепты.
+          </p>
+          <ul class="space-y-2 text-xs text-white/70">
+            <li>• Компоненты и токены в Figma</li>
+            <li>• Графика для Telegram-каналов</li>
+            <li>• Питч-деки для стартапов</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Раздел «Проекты и Концепты» с фильтрацией и интерактивным модальным просмотром -->
+  <section id="cases" class="py-20 md:py-28 bg-surface/40 border-y border-white/5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal">
+        <div>
+          <span class="text-accent text-xs font-semibold uppercase tracking-widest">Портфолио RM</span>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-2">Избранные концепты</h2>
+        </div>
+
+        <!-- Фильтр проектов -->
+        <div class="flex flex-wrap gap-2" id="portfolio-filters">
+          <button data-filter="all" class="filter-btn active px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-accent text-dark transition-all cursor-pointer">
+            Все работы
+          </button>
+          <button data-filter="web" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-muted hover:text-white border border-white/10 transition-all cursor-pointer">
+            UI/UX и Сайты
+          </button>
+          <button data-filter="brand" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-surface text-muted hover:text-white border border-white/10 transition-all cursor-pointer">
+            Брендинг
+          </button>
+        </div>
+      </div>
+
+      <!-- Сетка кейсов -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8" id="portfolio-grid">
+        
+        <!-- Кейс 1 -->
+        <article data-category="web" onclick="openCaseModal(0)" class="case-card group cursor-pointer rounded-3xl bg-surface border border-white/10 overflow-hidden hover:border-accent/50 transition-all duration-300 reveal">
+          <div class="aspect-[16/10] bg-gradient-to-br from-[#1A1C23] via-[#121318] to-[#0B0C0E] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-white">UI/UX • Финтех</span>
+              <span class="w-9 h-9 rounded-full bg-accent text-dark flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </span>
+            </div>
+            <!-- Абстрактный интерфейс внутри превью -->
+            <div class="my-auto mx-auto w-full max-w-sm bg-dark/90 border border-white/10 rounded-2xl p-4 shadow-2xl transform group-hover:scale-[1.03] transition-transform duration-500">
+              <div class="flex items-center justify-between mb-3">
+                <div class="h-2.5 w-20 bg-white/20 rounded-full"></div>
+                <div class="h-5 w-14 bg-accent/20 text-accent text-[10px] font-bold rounded-md flex items-center justify-center">+24.8%</div>
+              </div>
+              <div class="h-7 w-32 bg-white rounded-lg mb-4 opacity-90"></div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="h-12 rounded-xl bg-white/5 border border-white/5"></div>
+                <div class="h-12 rounded-xl bg-accent/15 border border-accent/30"></div>
+                <div class="h-12 rounded-xl bg-white/5 border border-white/5"></div>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 sm:p-8 flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-accent transition-colors">KINETIC PAY</h3>
+              <p class="text-sm text-muted mt-1">Веб-платформа и личный кабинет крипто-эквайринга</p>
+            </div>
+            <span class="text-xs text-muted">Нажмите для обзора</span>
+          </div>
+        </article>
+
+        <!-- Кейс 2 -->
+        <article data-category="brand" onclick="openCaseModal(1)" class="case-card group cursor-pointer rounded-3xl bg-surface border border-white/10 overflow-hidden hover:border-accent/50 transition-all duration-300 reveal">
+          <div class="aspect-[16/10] bg-gradient-to-br from-[#232814] via-[#13150E] to-[#0B0C0E] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-white">Брендинг • Спешелти кофе</span>
+              <span class="w-9 h-9 rounded-full bg-accent text-dark flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </span>
+            </div>
+            <!-- Абстрактная графика бренда -->
+            <div class="my-auto mx-auto flex items-center gap-4 transform group-hover:scale-[1.04] transition-transform duration-500">
+              <div class="w-24 h-28 rounded-2xl bg-accent text-dark p-3 flex flex-col justify-between shadow-xl -rotate-6">
+                <span class="font-display font-extrabold text-lg">NØRD</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider">Roasters 01</span>
+              </div>
+              <div class="w-24 h-28 rounded-2xl bg-white text-dark p-3 flex flex-col justify-between shadow-xl rotate-6">
+                <span class="font-display font-extrabold text-lg">24/7</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider">Filter Brew</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 sm:p-8 flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-accent transition-colors">NØRD ROASTERS</h3>
+              <p class="text-sm text-muted mt-1">Айдентика, упаковка дрип-пакетов и мерч кофейни</p>
+            </div>
+            <span class="text-xs text-muted">Нажмите для обзора</span>
+          </div>
+        </article>
+
+        <!-- Кейс 3 -->
+        <article data-category="web" onclick="openCaseModal(2)" class="case-card group cursor-pointer rounded-3xl bg-surface border border-white/10 overflow-hidden hover:border-accent/50 transition-all duration-300 reveal">
+          <div class="aspect-[16/10] bg-gradient-to-br from-[#1C1829] via-[#121118] to-[#0B0C0E] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-white">Веб-дизайн • Архитектура</span>
+              <span class="w-9 h-9 rounded-full bg-accent text-dark flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </span>
+            </div>
+            <div class="my-auto mx-auto w-full max-w-sm border border-white/15 rounded-2xl p-5 bg-dark/80 backdrop-blur-md transform group-hover:scale-[1.03] transition-transform duration-500">
+              <div class="text-xs text-accent font-mono mb-1">MODULAR LIVING</div>
+              <div class="font-display font-bold text-2xl text-white tracking-tight mb-3">AURA HOUSE</div>
+              <div class="flex gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px]">3D Конфигуратор</span>
+                <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px]">Каталог</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 sm:p-8 flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-accent transition-colors">AURA ARCHITECTURE</h3>
+              <p class="text-sm text-muted mt-1">Имиджевый сайт архитектурного бюро модульных домов</p>
+            </div>
+            <span class="text-xs text-muted">Нажмите для обзора</span>
+          </div>
+        </article>
+
+        <!-- Кейс 4 -->
+        <article data-category="brand" onclick="openCaseModal(3)" class="case-card group cursor-pointer rounded-3xl bg-surface border border-white/10 overflow-hidden hover:border-accent/50 transition-all duration-300 reveal">
+          <div class="aspect-[16/10] bg-gradient-to-br from-[#261A16] via-[#151110] to-[#0B0C0E] p-6 sm:p-8 flex flex-col justify-between relative overflow-hidden">
+            <div class="flex justify-between items-center z-10">
+              <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-xs font-medium text-white">Дизайн-система • Аудио</span>
+              <span class="w-9 h-9 rounded-full bg-accent text-dark flex items-center justify-center opacity-0 group-hover:opacity-100 transform translate-y-2 group-hover:translate-y-0 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </span>
+            </div>
+            <div class="my-auto mx-auto flex items-center gap-3 transform group-hover:scale-[1.04] transition-transform duration-500">
+              <div class="w-16 h-16 rounded-full border-4 border-accent flex items-center justify-center">
+                <div class="w-4 h-4 rounded-full bg-white"></div>
+              </div>
+              <div class="font-display font-extrabold text-3xl tracking-widest text-white">PULSE</div>
+            </div>
+          </div>
+          <div class="p-6 sm:p-8 flex items-center justify-between">
+            <div>
+              <h3 class="font-display font-bold text-xl text-white group-hover:text-accent transition-colors">PULSE SOUND LAB</h3>
+              <p class="text-sm text-muted mt-1">Визуальный стиль и UI мобильного контроллера акустики</p>
+            </div>
+            <span class="text-xs text-muted">Нажмите для обзора</span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Блок Контактов (Прямая связь с обоими дизайнерами) -->
+  <section id="contacts" class="py-20 md:py-28 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="p-8 sm:p-12 md:p-16 rounded-[2rem] bg-surface border border-white/10 relative overflow-hidden reveal">
+        <div class="absolute -right-20 -bottom-20 w-80 h-80 bg-accent/10 rounded-full blur-[100px] pointer-events-none"></div>
+
+        <div class="max-w-3xl mb-12">
+          <span class="text-accent text-xs font-semibold uppercase tracking-widest">Старт проекта</span>
+          <h2 class="font-display font-bold text-3xl sm:text-5xl text-white mt-3 mb-5">
+            Готовы обсудить ваш проект в Telegram
+          </h2>
+          <p class="text-muted text-base sm:text-lg">
+            Напишите любому из дизайнеров студии <strong class="text-white">RM</strong>. Расскажите о задаче в свободной форме — ответим в течение часа, сориентируем по срокам и стоимости.
+          </p>
+        </div>
+
+        <!-- Две карточки быстрых контактов -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          <!-- Контакт 1 -->
+          <div class="p-6 rounded-2xl bg-dark border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-muted mb-1">Дизайнер RM • UI/UX & Web</div>
+              <a href="https://t.me/wwzz2103" target="_blank" rel="noopener noreferrer" class="font-display font-bold text-xl sm:text-2xl text-white hover:text-accent transition-colors">
+                @wwzz2103
+              </a>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="https://t.me/wwzz2103" target="_blank" rel="noopener noreferrer"
+                 class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accentHover text-dark font-semibold text-xs sm:text-sm transition-colors">
+                Открыть TG
+              </a>
+              <button type="button" onclick="copyTag('@wwzz2103')"
+                      class="p-2.5 rounded-xl bg-surface hover:bg-white/10 border border-white/10 text-white transition-colors cursor-pointer"
+                      title="Скопировать @wwzz2103">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Контакт 2 -->
+          <div class="p-6 rounded-2xl bg-dark border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs text-muted mb-1">Дизайнер RM • Branding & Graphic</div>
+              <a href="https://t.me/Rbbrrll" target="_blank" rel="noopener noreferrer" class="font-display font-bold text-xl sm:text-2xl text-white hover:text-accent transition-colors">
+                @Rbbrrll
+              </a>
+            </div>
+            <div class="flex items-center gap-2">
+              <a href="https://t.me/Rbbrrll" target="_blank" rel="noopener noreferrer"
+                 class="px-4 py-2.5 rounded-xl bg-accent hover:bg-accentHover text-dark font-semibold text-xs sm:text-sm transition-colors">
+                Открыть TG
+              </a>
+              <button type="button" onclick="copyTag('@Rbbrrll')"
+                      class="p-2.5 rounded-xl bg-surface hover:bg-white/10 border border-white/10 text-white transition-colors cursor-pointer"
+                      title="Скопировать @Rbbrrll">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Футер (Footer) -->
+  <footer class="py-12 border-t border-white/10 bg-dark">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-accent text-dark font-display font-extrabold text-base flex items-center justify-center">
+          RM
+        </div>
+        <div>
+          <span class="font-display font-bold text-base text-white">RM DESIGN STUDIO</span>
+          <p class="text-xs text-muted">Дуэт независимых дизайнеров</p>
+        </div>
+      </div>
+
+      <!-- Дублирование ссылок на Telegram обоих участников -->
+      <div class="flex flex-wrap items-center justify-center gap-4 text-sm">
+        <span class="text-muted">Telegram команды:</span>
+        <a href="https://t.me/wwzz2103" target="_blank" rel="noopener noreferrer" class="text-white hover:text-accent font-medium transition-colors">
+          @wwzz2103
+        </a>
+        <span class="text-white/20">/</span>
+        <a href="https://t.me/Rbbrrll" target="_blank" rel="noopener noreferrer" class="text-white hover:text-accent font-medium transition-colors">
+          @Rbbrrll
+        </a>
+      </div>
+
+      <div class="text-xs text-muted">
+        © 2026 RM Studio. Все права защищены.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно детального просмотра кейса -->
+  <div id="case-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+    <div class="bg-surface border border-white/15 rounded-3xl max-w-2xl w-full p-6 sm:p-8 relative shadow-2xl transform transition-all">
+      <button onclick="closeCaseModal()" aria-label="Закрыть окно" class="absolute top-5 right-5 w-10 h-10 rounded-xl bg-dark border border-white/10 text-muted hover:text-white flex items-center justify-center cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+
+      <span id="modal-tag" class="inline-block px-3 py-1 rounded-full bg-accent/15 text-accent text-xs font-semibold mb-3">UI/UX</span>
+      <h3 id="modal-title" class="font-display font-bold text-2xl sm:text-3xl text-white mb-3">Название проекта</h3>
+      <p id="modal-desc" class="text-muted text-sm sm:text-base leading-relaxed mb-6">Описание проекта</p>
+
+      <div class="p-4 rounded-2xl bg-dark border border-white/5 mb-6 space-y-2 text-sm">
+        <div class="flex justify-between">
+          <span class="text-muted">Авторы:</span>
+          <span id="modal-authors" class="text-white font-medium">RM (@wwzz2103 & @Rbbrrll)</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-muted">Срок реализации:</span>
+          <span id="modal-duration" class="text-white font-medium">14 дней</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3">
+        <a href="https://t.me/wwzz2103" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-accent hover:bg-accentHover text-dark font-semibold text-sm text-center transition-colors">
+          Обсудить с @wwzz2103
+        </a>
+        <a href="https://t.me/Rbbrrll" target="_blank" rel="noopener noreferrer" class="flex-1 py-3 px-4 rounded-xl bg-dark hover:bg-white/10 border border-white/10 text-white font-semibold text-sm text-center transition-colors">
+          Обсудить с @Rbbrrll
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Функция копирования Telegram-никнейма в буфер обмена (с совместимостью для iframe)
+    function copyTag(tag) {
+      const tempInput = document.createElement('input');
+      tempInput.value = tag;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Никнейм ${tag} скопирован!`);
+      } catch (err) {
+        showToast(`Не удалось скопировать ${tag}`);
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    // Показ всплывающего уведомления
+    let toastTimeout;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = message;
+      
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2800);
+    }
+
+    // Мобильное меню
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Фильтрация портфолио
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const caseCards = document.querySelectorAll('.case-card');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const filter = btn.getAttribute('data-filter');
+
+        filterButtons.forEach(b => {
+          b.classList.remove('bg-accent', 'text-dark', 'font-semibold');
+          b.classList.add('bg-surface', 'text-muted', 'border', 'border-white/10');
+        });
+        btn.classList.add('bg-accent', 'text-dark', 'font-semibold');
+        btn.classList.remove('bg-surface', 'text-muted', 'border', 'border-white/10');
+
+        caseCards.forEach(card => {
+          if (filter === 'all' || card.getAttribute('data-category') === filter) {
+            card.style.display = 'block';
+          } else {
+            card.style.display = 'none';
+          }
+        });
+      });
+    });
+
+    // Данные для интерактивного просмотра кейсов
+    const casesData = [
+      {
+        tag: 'UI/UX • Финтех',
+        title: 'KINETIC PAY — Платёжный сервис',
+        desc: 'Спроектировали с нуля пользовательский дашборд, систему аналитики транзакций и промо-лендинг для B2B-платформы приёма платежей. Собрали библиотеку из 90+ компонентов в тёмной теме.',
+        authors: '@wwzz2103 & @Rbbrrll',
+        duration: '18 дней'
+      },
+      {
+        tag: 'Брендинг • Спешелти кофе',
+        title: 'NØRD ROASTERS — Айдентика обжарщиков',
+        desc: 'Разработали минималистичный логотип, систему типографики, дизайн упаковки для 6 сортов зерна и оформление стаканчиков. Смелые цветовые акценты выделили бренд на полке.',
+        authors: '@Rbbrrll',
+        duration: '12 дней'
+      },
+      {
+        tag: 'Веб-дизайн • Архитектура',
+        title: 'AURA ARCHITECTURE — Модульные дома',
+        desc: 'Создали атмосферный сайт-каталог с интерактивным подбором планировок и расчётом стоимости строительства. Адаптировали сложную сетку под смартфоны и планшеты.',
+        authors: '@wwzz2103',
+        duration: '14 дней'
+      },
+      {
+        tag: 'Дизайн-система • Аудио',
+        title: 'PULSE SOUND LAB — Визуал и приложение',
+        desc: 'Объединили графическую айдентику аудио-бренда и интерфейс мобильного эквалайзера. Продумали микроанимации и тактильные элементы управления звуком.',
+        authors: '@wwzz2103 & @Rbbrrll',
+        duration: '16 дней'
+      }
+    ];
+
+    function openCaseModal(index) {
+      const item = casesData[index];
+      document.getElementById('modal-tag').textContent = item.tag;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-desc').textContent = item.desc;
+      document.getElementById('modal-authors').textContent = item.authors;
+      document.getElementById('modal-duration').textContent = item.duration;
+
+      const modal = document.getElementById('case-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeCaseModal() {
+      const modal = document.getElementById('case-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Закрытие модального окна по клику на фон или Escape
+    document.getElementById('case-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'case-modal') closeCaseModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeCaseModal();
+    });
+
+    // Анимация появления блоков при скролле
+    const revealElements = document.querySelectorAll('.reveal');
+    const revealOnScroll = () => {
+      const windowHeight = window.innerHeight;
+      revealElements.forEach(el => {
+        const elementTop = el.getBoundingClientRect().top;
+        if (elementTop < windowHeight - 60) {
+          el.classList.add('active');
+        }
+      });
+    };
+    window.addEventListener('scroll', revealOnScroll);
+    window.addEventListener('load', revealOnScroll);
+  </script>
+</body>
+</html>
